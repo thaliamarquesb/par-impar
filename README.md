@@ -26,7 +26,6 @@ Grupo: Thalia Marques Batista e Marcos Vinícius Alves Medeiros
 | Front-running do `join` | Só o primeiro entra; os demais revertem sem perder fundos |
 | Entradas inválidas | stake > 0, bit ∈ {0,1}, janela entre 10 min e 7 dias, estados validados |
 
-Observações: `block.timestamp` é usado só para prazos (manipulação de segundos é irrelevante com janelas ≥ 10 min). **Nunca calcule o commitment enviando o salt a um nó RPC**; use `utils/commitment.js` off-chain.
 
 ## Como rodar localmente
 ```bash
@@ -36,23 +35,22 @@ npx hardhat test
 npx hardhat coverage      # opcional
 ```
 
-## Extra (5 pts): deploy na Sepolia + uso
+## Deploy na Sepolia (opcional, não realizado neste trabalho)
+O script de deploy e as tasks de interação estão prontos, mas o deploy na Sepolia (extra) não foi realizado. Para usar, copie `.env.example` para `.env` e preencha a URL RPC e as chaves de duas contas de **teste**:
 ```bash
-cp .env.example .env      # preencha RPC, 2 chaves de contas de TESTE (0x...), Etherscan
 npx hardhat run scripts/deploy.js --network sepolia
-# supondo CONTRACT=0x... (endereço impresso no deploy)
-npx hardhat pi-create   --network sepolia --contract $CONTRACT --bit 1 --stake 0.001
-npx hardhat pi-join     --network sepolia --contract $CONTRACT --id 1 --bit 0      # signer 1
-npx hardhat pi-reveal   --network sepolia --contract $CONTRACT --id 1               # signer 0
-npx hardhat pi-show     --network sepolia --contract $CONTRACT --id 1
-npx hardhat pi-withdraw --network sepolia --contract $CONTRACT --signer 0   # ou 1, quem venceu
+npx hardhat pi-create   --network sepolia --contract ENDERECO --bit 1 --stake 0.001
+npx hardhat pi-join     --network sepolia --contract ENDERECO --id 1 --bit 0
+npx hardhat pi-reveal   --network sepolia --contract ENDERECO --id 1
+npx hardhat pi-show     --network sepolia --contract ENDERECO --id 1
+npx hardhat pi-withdraw --network sepolia --contract ENDERECO --signer 0
 ```
-No Windows PowerShell, troque `$CONTRACT` por `$env:CONTRACT` ou cole o endereço direto.
-Para a entrega, guarde: endereço do contrato, link do Etherscan e os hashes das transações (create, join, reveal, withdraw).
 
 ## Estrutura
-- `contracts/ParImpar.sol` — contrato
-- `contracts/test/ReentrancyAttacker.sol` — contrato atacante (só teste)
-- `test/ParImpar.test.js` — testes (fluxo, 4 combinações de bits, timeout, cancelamento, ataques)
-- `utils/commitment.js` — commitment/salt off-chain
-- `scripts/deploy.js`, `tasks/parimpar.js` — deploy e interação
+- `contracts/ParImpar.sol`: contrato
+- `contracts/test/ReentrancyAttacker.sol`: contrato atacante (só teste)
+- `contracts/test/RejectEther.sol`: contrato que recusa ETH (só teste)
+- `test/ParImpar.test.js`: testes principais (fluxo, 4 combinações de bits, timeout, cancelamento, ataques)
+- `test/TransferFailed.test.js`: teste do saque para contrato que recusa ETH
+- `utils/commitment.js`: commitment e salt off-chain
+- `scripts/deploy.js`, `tasks/parimpar.js`: deploy e interação
