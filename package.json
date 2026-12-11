@@ -1,0 +1,17 @@
+{
+  "name": "par-impar-commit-reveal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contrato de apostas Par-Ímpar com commit-reveal (TOP-SC/SC - aula 12)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage",
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  }
+}
